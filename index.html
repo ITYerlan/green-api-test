@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GREEN-API Test Page</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --panel: #ffffff;
+    --border: #d7dce1;
+    --text: #1f2a33;
+    --muted: #6b7680;
+    --accent: #1fa855;
+    --accent-dark: #178c46;
+    --mono-bg: #0f1a14;
+    --mono-text: #7CFC8A;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #13171a;
+      --panel: #1b2125;
+      --border: #2c343a;
+      --text: #e7edf0;
+      --muted: #96a3ab;
+      --mono-bg: #060a07;
+      --mono-text: #67e879;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    padding: 24px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  header { margin-bottom: 20px; }
+  header h1 { font-size: 20px; margin: 0 0 4px 0; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+
+  .board {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .left, .right { flex: 1 1 340px; min-width: 300px; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .field-group { margin-bottom: 14px; }
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input[type=text], textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  textarea { resize: vertical; min-height: 60px; }
+
+  button {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  button:hover { background: var(--accent-dark); }
+  button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .section { margin-bottom: 22px; }
+  .section:last-child { margin-bottom: 0; }
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 18px 0;
+  }
+
+  .response-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  #response {
+    width: 100%;
+    height: 560px;
+    background: var(--mono-bg);
+    color: var(--mono-text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    font-family: 'SF Mono', Consolas, Menlo, monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-y: auto;
+  }
+  .status {
+    font-size: 12px;
+    margin-top: 6px;
+    min-height: 16px;
+  }
+  .status.ok { color: var(--accent); }
+  .status.err { color: #e5484d; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>GREEN-API Test Page</h1>
+    <p>Тестовое задание — Специалист технической поддержки 2 линии</p>
+  </header>
+
+  <div class="board">
+    <div class="left panel">
+
+      <div class="section">
+        <div class="field-group">
+          <label for="idInstance">idInstance</label>
+          <input type="text" id="idInstance" placeholder="например, 1101000001">
+        </div>
+        <div class="field-group">
+          <label for="apiTokenInstance">ApiTokenInstance</label>
+          <input type="text" id="apiTokenInstance" placeholder="токен вашего инстанса">
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="section">
+        <div class="field-group">
+          <button id="btnGetSettings">getSettings</button>
+        </div>
+        <div class="field-group">
+          <button id="btnGetStateInstance">getStateInstance</button>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="section">
+        <div class="field-group">
+          <label for="phoneMessage">Номер телефона (с кодом страны, без +)</label>
+          <input type="text" id="phoneMessage" placeholder="77771234567">
+        </div>
+        <div class="field-group">
+          <label for="messageText">Текст сообщения</label>
+          <textarea id="messageText" placeholder="Hello World!"></textarea>
+        </div>
+        <div class="field-group">
+          <button id="btnSendMessage">sendMessage</button>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="section">
+        <div class="field-group">
+          <label for="phoneFile">Номер телефона (с кодом страны, без +)</label>
+          <input type="text" id="phoneFile" placeholder="77771234567">
+        </div>
+        <div class="field-group">
+          <label for="fileUrl">Ссылка на файл</label>
+          <input type="text" id="fileUrl" placeholder="https://my.site.com/img/horse.png">
+        </div>
+        <div class="field-group">
+          <button id="btnSendFileByUrl">sendFileByUrl</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="right panel">
+      <div class="response-label">Ответ:</div>
+      <div id="response">// здесь появится ответ метода</div>
+      <div id="status" class="status"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const responseBox = $('response');
+  const statusBox = $('status');
+
+  function getCreds() {
+    const idInstance = $('idInstance').value.trim();
+    const apiTokenInstance = $('apiTokenInstance').value.trim();
+    if (!idInstance || !apiTokenInstance) {
+      setStatus('Заполните idInstance и ApiTokenInstance', true);
+      return null;
+    }
+    return { idInstance, apiTokenInstance };
+  }
+
+  function setStatus(text, isError) {
+    statusBox.textContent = text;
+    statusBox.className = 'status ' + (isError ? 'err' : 'ok');
+  }
+
+  function showResponse(data) {
+    try {
+      responseBox.textContent = JSON.stringify(data, null, 2);
+    } catch (e) {
+      responseBox.textContent = String(data);
+    }
+  }
+
+  async function callGreenApi(method, httpMethod, body) {
+    const creds = getCreds();
+    if (!creds) return;
+    const { idInstance, apiTokenInstance } = creds;
+    const url = `https://api.green-api.com/waInstance${idInstance}/${method}/${apiTokenInstance}`;
+
+    setStatus('Выполняется запрос...', false);
+    responseBox.textContent = '// ожидание ответа...';
+
+    try {
+      const options = { method: httpMethod };
+      if (body) {
+        options.headers = { 'Content-Type': 'application/json' };
+        options.body = JSON.stringify(body);
+      }
+      const res = await fetch(url, options);
+      const data = await res.json().catch(() => ({ raw: 'Не удалось распарсить JSON ответа' }));
+
+      if (!res.ok) {
+        setStatus(`Ошибка запроса: HTTP ${res.status}`, true);
+      } else {
+        setStatus(`${method}: запрос выполнен успешно`, false);
+      }
+      showResponse(data);
+    } catch (err) {
+      setStatus('Ошибка сети/CORS: ' + err.message, true);
+      showResponse({ error: err.message });
+    }
+  }
+
+  $('btnGetSettings').addEventListener('click', () => {
+    callGreenApi('getSettings', 'GET');
+  });
+
+  $('btnGetStateInstance').addEventListener('click', () => {
+    callGreenApi('getStateInstance', 'GET');
+  });
+
+  $('btnSendMessage').addEventListener('click', () => {
+    const phone = $('phoneMessage').value.trim();
+    const message = $('messageText').value;
+    if (!phone || !message) {
+      setStatus('Укажите номер телефона и текст сообщения', true);
+      return;
+    }
+    callGreenApi('sendMessage', 'POST', {
+      chatId: phone + '@c.us',
+      message: message
+    });
+  });
+
+  $('btnSendFileByUrl').addEventListener('click', () => {
+    const phone = $('phoneFile').value.trim();
+    const urlFile = $('fileUrl').value.trim();
+    if (!phone || !urlFile) {
+      setStatus('Укажите номер телефона и ссылку на файл', true);
+      return;
+    }
+    const fileName = urlFile.split('/').pop() || 'file';
+    callGreenApi('sendFileByUrl', 'POST', {
+      chatId: phone + '@c.us',
+      urlFile: urlFile,
+      fileName: fileName
+    });
+  });
+</script>
+</body>
+</html>
